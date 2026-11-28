@@ -313,7 +313,7 @@ xb_node_child_iter_init(XbNodeChildIter *iter, XbNode *self)
 
 /**
  * xb_node_child_iter_next:
- * @iter: an initialized #XbNodeAttrIter
+ * @iter: an initialized #XbNodeChildIter
  * @child: (out) (optional) (not nullable): Destination of the returned child
  *
  * Returns the current child and advances the iterator.
@@ -358,7 +358,7 @@ xb_node_child_iter_next(XbNodeChildIter *iter, XbNode **child)
 
 /**
  * xb_node_child_iter_loop: (skip)
- * @iter: an initialized #XbNodeAttrIter
+ * @iter: an initialized #XbNodeChildIter
  * @child: (out) (optional) (nullable): Destination of the returned child
  *
  * Returns the current child and advances the iterator.
@@ -439,7 +439,7 @@ xb_node_get_text(XbNode *self)
  * xb_node_get_text_as_uint:
  * @self: a #XbNode
  *
- * Gets some attribute text data for a specific node.
+ * Gets the text data for a specific node as an integer.
  *
  * Returns: a guint64, or %G_MAXUINT64 if unfound
  *
@@ -637,7 +637,7 @@ xb_node_attr_iter_next(XbNodeAttrIter *iter, const gchar **name, const gchar **v
  *
  * Gets the depth of the node to a root.
  *
- * Returns: a integer, where 0 is the root node itself.
+ * Returns: an integer, where 0 is the root node itself.
  *
  * Since: 0.1.0
  **/
@@ -700,14 +700,14 @@ xb_node_export(XbNode *self, XbNodeExportFlags flags, GError **error)
  * @self: a #XbNode
  * @func_text: (scope call): (allow-none): a #XbBuilderNodeTraverseFunc
  * @func_tail: (scope call): (allow-none): a #XbBuilderNodeTraverseFunc
- * @user_data: user pointer to pass to @func, or %NULL
+ * @user_data: user pointer to pass to @func_text and @func_tail, or %NULL
  *
  * Traverses a tree starting from @self. It calls the given functions for each
  * node visited. This allows transmogrification of the source, for instance
  * converting the XML description to PangoMarkup or even something completely
  * different like markdown.
  *
- * The traversal can be halted at any point by returning TRUE from @func.
+ * The traversal can be halted at any point by returning %TRUE from @func_text or @func_tail.
  *
  * Returns: %TRUE if all nodes were visited
  *

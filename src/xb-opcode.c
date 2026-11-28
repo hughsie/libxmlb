@@ -216,7 +216,7 @@ xb_opcode_add_flag(XbOpcode *self, XbOpcodeFlags flag)
  *
  * Checks if the opcode can be compared using the integer value.
  *
- * Returns: #%TRUE if this opcode can be compared as an integer
+ * Returns: %TRUE if this opcode can be compared as an integer
  *
  * Since: 0.1.1
  **/
@@ -232,7 +232,7 @@ xb_opcode_cmp_val(XbOpcode *self)
  *
  * Checks if the opcode can be compared using the string value.
  *
- * Returns: #%TRUE if this opcode can be compared as an string
+ * Returns: %TRUE if this opcode can be compared as a string
  *
  * Since: 0.1.1
  **/
@@ -254,7 +254,7 @@ xb_opcode_is_binding(XbOpcode *self)
  * @self: a #XbOpcode
  *
  * Gets the integer value stored in the opcode. This may be a function ID,
- * a index into the string table or a literal integer.
+ * an index into the string table or a literal integer.
  *
  * Returns: value, or 0 for unset.
  *
@@ -337,7 +337,7 @@ xb_opcode_text_init(XbOpcode *self, const gchar *str)
  * @self: allocated opcode to fill
  * @kind: a #XbOpcodeKind, e.g. %XB_OPCODE_KIND_INTEGER
  * @str: a string
- * @val: a integer value
+ * @val: an integer value
  * @destroy_func: (nullable): a #GDestroyNotify, e.g. g_free()
  *
  * Initialises a stack allocated #XbOpcode.
@@ -398,8 +398,8 @@ xb_opcode_text_init_steal(XbOpcode *self, gchar *str)
  * @func: a function index
  *
  * Initialises a stack allocated #XbOpcode to contain a specific function.
- * Custom functions can be registered using xb_machine_add_func() and retrieved
- * using xb_machine_opcode_func_new().
+ * Custom functions can be registered using xb_machine_add_method() and retrieved
+ * using xb_machine_opcode_func_init().
  *
  * Since: 0.2.0
  **/
@@ -481,7 +481,7 @@ xb_opcode_set_kind(XbOpcode *self, XbOpcodeKind kind)
 /**
  * xb_opcode_integer_init:
  * @self: a stack allocated #XbOpcode to initialise
- * @val: a integer value
+ * @val: an integer value
  *
  * Initialises a stack allocated #XbOpcode to contain an integer literal.
  *

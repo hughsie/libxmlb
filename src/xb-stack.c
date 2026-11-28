@@ -236,7 +236,7 @@ xb_stack_to_string(XbStack *self)
  * xb_stack_new:
  * @max_size: maximum size of the stack
  *
- * Creates a stack for the XbMachine request. Only #XbOpcode's can be pushed and
+ * Creates a stack for the XbMachine request. Only #XbOpcodes can be pushed and
  * popped from the stack.
  *
  * Unlike with xb_stack_new_inline(), this stack will be allocated on the heap.

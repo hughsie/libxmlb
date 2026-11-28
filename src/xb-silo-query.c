@@ -514,7 +514,7 @@ _g_ptr_array_reverse(GPtrArray *array)
  *     overrides the limit set in @context, and may perform other optimisations
  * @error: the #GError, or %NULL
  *
- * Searches the silo using an XPath query, returning up to @limit results.
+ * Searches the silo using an XPath query, returning up to the limit set in @context.
  *
  * It is safe to call this function from a different thread to the one that
  * created the #XbSilo.

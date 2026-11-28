@@ -515,7 +515,7 @@ xb_builder_xml_lang_prio_cb(XbBuilderNode *bn, gpointer user_data)
 			prio_best = xb_builder_node_get_priority(bn2);
 	}
 
-	/* add any nodes not as good as the bext locale to the kill list */
+	/* add any nodes not as good as the best locale to the kill list */
 	for (guint i = 0; i < nodes->len; i++) {
 		XbBuilderNode *bn2 = g_ptr_array_index(nodes, i);
 		if (xb_builder_node_get_priority(bn2) < prio_best)
@@ -752,7 +752,7 @@ xb_builder_generate_guid(XbBuilder *self)
  *     g_autofree gchar *tmp = xb_builder_node_export(bn, XB_NODE_EXPORT_FLAG_NONE, NULL);
  *     xb_builder_append_guid(builder, tmp);
  *
- * Failure to include an appropriate GUID value would allow an out-of-data silo to be used.
+ * Failure to include an appropriate GUID value would allow an out-of-date silo to be used.
  *
  * Since: 0.1.0
  **/
@@ -834,7 +834,7 @@ xb_builder_watch_sources(XbBuilder *self, XbSilo *silo, GCancellable *cancellabl
 /**
  * xb_builder_compile:
  * @self: a #XbSilo
- * @flags: some #XbBuilderCompileFlags, e.g. %XB_BUILDER_SOURCE_FLAG_LITERAL_TEXT
+ * @flags: some #XbBuilderCompileFlags, e.g. %XB_BUILDER_COMPILE_FLAG_SINGLE_LANG
  * @cancellable: a #GCancellable, or %NULL
  * @error: the #GError, or %NULL
  *
@@ -962,7 +962,7 @@ xb_builder_compile(XbBuilder *self,
 		xb_silo_add_profile(helper->silo, timer, "filter single-lang");
 	}
 
-	/* add any manually build nodes */
+	/* add any manually built nodes */
 	for (guint i = 0; i < priv->nodes->len; i++) {
 		XbBuilderNode *bn = g_ptr_array_index(priv->nodes, i);
 		xb_builder_node_add_child(helper->root, bn);
@@ -1189,7 +1189,7 @@ xb_builder_ensure(XbBuilder *self,
 /**
  * xb_builder_append_guid:
  * @self: a #XbSilo
- * @guid: any text, typcically a filename or GUID
+ * @guid: any text, typically a filename or GUID
  *
  * Adds the GUID to the internal correctness hash.
  *

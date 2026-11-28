@@ -566,7 +566,7 @@ main(int argc, char *argv[])
 	cmd_descriptions = xb_tool_get_descriptions(priv->cmd_array);
 	g_option_context_set_summary(context, cmd_descriptions);
 
-	/* TRANSLATORS: DFU stands for device firmware update */
+	/* TRANSLATORS: program name */
 	g_set_application_name("Binary XML Utility");
 	g_option_context_add_main_entries(context, options, NULL);
 	ret = g_option_context_parse(context, &argc, &argv, &error);

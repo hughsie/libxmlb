@@ -187,7 +187,7 @@ xb_xpath_query_func(void)
 	g_assert_cmpstr(xb_node_get_attr(n, "timestamp"), ==, "1631923200");
 	g_clear_object(&n);
 
-	/* query with an OR, all sections contains an unknown element */
+	/* query with an OR, all sections contain an unknown element */
 	n = xb_silo_query_first(silo, "components/dave|components/mike", &error);
 	g_assert_error(error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND);
 	g_assert_null(n);

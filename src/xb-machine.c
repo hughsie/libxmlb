@@ -717,7 +717,7 @@ xb_machine_parse_text(XbMachine *self,
 			g_set_error(error,
 				    G_IO_ERROR,
 				    G_IO_ERROR_INVALID_DATA,
-				    "nesting deeper than 20 levels supported: %s",
+				    "nesting deeper than 20 levels not supported: %s",
 				    tmp);
 		}
 		return G_MAXSIZE;
@@ -789,7 +789,7 @@ xb_machine_parse_text(XbMachine *self,
  * @flags: #XbMachineParseFlags, e.g. %XB_MACHINE_PARSE_FLAG_OPTIMIZE
  * @error: a #GError, or %NULL
  *
- * Parses an XPath predicate. Not all of XPath 1.0 or XPath 1.0 is supported,
+ * Parses an XPath predicate. Not all of XPath 1.0 or XPath 2.0 is supported,
  * and new functions and mnemonics can be added using xb_machine_add_method()
  * and xb_machine_add_text_handler().
  *
@@ -867,7 +867,7 @@ xb_machine_parse_full(XbMachine *self,
  * @text_len: length of @text, or -1 if @text is `NUL` terminated
  * @error: a #GError, or %NULL
  *
- * Parses an XPath predicate. Not all of XPath 1.0 or XPath 1.0 is supported,
+ * Parses an XPath predicate. Not all of XPath 1.0 or XPath 2.0 is supported,
  * and new functions and mnemonics can be added using xb_machine_add_method()
  * and xb_machine_add_text_handler().
  *
@@ -1353,7 +1353,7 @@ xb_machine_stack_push_integer(XbMachine *self, XbStack *stack, guint32 val, GErr
  *
  * Sets the maximum stack size used for the machine.
  *
- * The stack size will be affective for new jobs started with xb_machine_run()
+ * The stack size will be effective for new jobs started with xb_machine_run()
  * and xb_machine_parse().
  *
  * Since: 0.1.3

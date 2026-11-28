@@ -549,7 +549,7 @@ xb_silo_node_get_attr_by_val(XbSilo *self, XbSiloNode *n, guint32 name)
  *
  * Gets the number of nodes in the silo.
  *
- * Returns: a integer, or 0 is an empty blob
+ * Returns: an integer, or 0 for an empty blob
  *
  * Since: 0.1.0
  **/
@@ -579,8 +579,8 @@ xb_silo_get_size(XbSilo *self)
  * xb_silo_is_valid:
  * @self: a #XbSilo
  *
- * Checks is the silo is valid. The usual reason the silo is invalidated is
- * when the backing mmapped file has changed, or one of the imported files have
+ * Checks if the silo is valid. The usual reason the silo is invalidated is
+ * when the backing mmapped file has changed, or one of the imported files has
  * been modified.
  *
  * Returns: %TRUE if valid
@@ -647,7 +647,7 @@ silo_notify(XbSilo *self, GParamSpec *pspec)
  * xb_silo_invalidate:
  * @self: a #XbSilo
  *
- * Invalidates a silo. Future calls xb_silo_is_valid() will return %FALSE.
+ * Invalidates a silo. Future calls to xb_silo_is_valid() will return %FALSE.
  *
  * Since: 0.1.1
  **/
@@ -745,7 +745,7 @@ xb_silo_get_machine(XbSilo *self)
  * @flags: #XbSiloLoadFlags, e.g. %XB_SILO_LOAD_FLAG_NONE
  * @error: the #GError, or %NULL
  *
- * Loads a silo from memory location.
+ * Loads a silo from a memory location.
  *
  * Returns: %TRUE for success, otherwise @error is set.
  *
@@ -1242,7 +1242,7 @@ xb_silo_create_node(XbSilo *self, XbSiloNode *sn, gboolean force_node_cache)
 						    NULL,
 						    (GDestroyNotify)g_object_unref);
 
-	/* does already exist */
+	/* already exists */
 	n = g_hash_table_lookup(priv->nodes, sn);
 	if (n != NULL)
 		return g_object_ref(n);

@@ -316,7 +316,7 @@ xb_builder_node_parse_literal_text(XbBuilderNode *self, const gchar *text, gssiz
  * Tokenize text added with xb_builder_node_set_text().
  *
  * When searching, libxmlb often has to tokenize strings before they can be
- * compared. This is done in the "fast path" and makes searching for non-ASCII
+ * compared. This is done in the "slow path" and makes searching for non-ASCII
  * text much slower.
  *
  * Adding the tokens to the deduplicated string table allows much faster

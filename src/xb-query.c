@@ -265,7 +265,7 @@ xb_query_bind_str(XbQuery *self, guint idx, const gchar *str, GError **error)
  * @val: value to assign to the bound variable
  * @error: a #GError, or %NULL
  *
- * Assigns a string to a bound value specified using `?`.
+ * Assigns an integer to a bound value specified using `?`.
  *
  * Returns: %TRUE if the @idx existed
  *

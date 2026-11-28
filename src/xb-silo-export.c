@@ -127,7 +127,7 @@ xb_silo_export_node(XbSilo *self, XbSiloExportHelper *helper, XbSiloNode *sn, GE
 			g_set_error(error,
 				    G_IO_ERROR,
 				    G_IO_ERROR_INVALID_DATA,
-				    "no seninel at %" G_GUINT32_FORMAT,
+				    "no sentinel at %" G_GUINT32_FORMAT,
 				    helper->off);
 			return FALSE;
 		}
