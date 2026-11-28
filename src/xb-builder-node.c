@@ -129,8 +129,7 @@ xb_builder_node_set_element(XbBuilderNode *self, const gchar *element)
 {
 	XbBuilderNodePrivate *priv = GET_PRIVATE(self);
 	g_return_if_fail(XB_IS_BUILDER_NODE(self));
-	g_free(priv->element);
-	priv->element = g_strdup(element);
+	g_set_str(&priv->element, element);
 }
 
 /**
@@ -388,12 +387,14 @@ void
 xb_builder_node_set_text(XbBuilderNode *self, const gchar *text, gssize text_len)
 {
 	XbBuilderNodePrivate *priv = GET_PRIVATE(self);
+	g_autofree gchar *text_new = NULL;
 
 	g_return_if_fail(XB_IS_BUILDER_NODE(self));
 
-	/* old data */
+	/* @text may point to the old data, so parse it before freeing */
+	text_new = xb_builder_node_parse_literal_text(self, text, text_len);
 	g_free(priv->text);
-	priv->text = xb_builder_node_parse_literal_text(self, text, text_len);
+	priv->text = g_steal_pointer(&text_new);
 	priv->flags |= XB_BUILDER_NODE_FLAG_HAS_TEXT;
 
 	/* strip before tokenization */
@@ -419,12 +420,14 @@ void
 xb_builder_node_set_tail(XbBuilderNode *self, const gchar *tail, gssize tail_len)
 {
 	XbBuilderNodePrivate *priv = GET_PRIVATE(self);
+	g_autofree gchar *tail_new = NULL;
 
 	g_return_if_fail(XB_IS_BUILDER_NODE(self));
 
-	/* old data */
+	/* @tail may point to the old data, so parse it before freeing */
+	tail_new = xb_builder_node_parse_literal_text(self, tail, tail_len);
 	g_free(priv->tail);
-	priv->tail = xb_builder_node_parse_literal_text(self, tail, tail_len);
+	priv->tail = g_steal_pointer(&tail_new);
 	priv->flags |= XB_BUILDER_NODE_FLAG_HAS_TAIL;
 }
 
@@ -455,8 +458,7 @@ xb_builder_node_set_attr(XbBuilderNode *self, const gchar *name, const gchar *va
 	for (guint i = 0; i < priv->attrs->len; i++) {
 		a = g_ptr_array_index(priv->attrs, i);
 		if (g_strcmp0(a->name, name) == 0) {
-			g_free(a->value);
-			a->value = g_strdup(value);
+			g_set_str(&a->value, value);
 			return;
 		}
 	}

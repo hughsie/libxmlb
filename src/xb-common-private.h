@@ -8,6 +8,20 @@
 
 #include "xb-compile.h"
 
+#if !GLIB_CHECK_VERSION(2, 76, 0)
+static inline gboolean
+g_set_str(gchar **str_pointer, const gchar *new_str)
+{
+	gchar *copy;
+	if (*str_pointer == new_str || g_strcmp0(*str_pointer, new_str) == 0)
+		return FALSE;
+	copy = g_strdup(new_str);
+	g_free(*str_pointer);
+	*str_pointer = copy;
+	return TRUE;
+}
+#endif
+
 gchar *
 xb_content_type_guess(const gchar *filename, const guchar *buf, gsize bufsz);
 gboolean
