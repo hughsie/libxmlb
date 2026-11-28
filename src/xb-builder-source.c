@@ -14,6 +14,7 @@
 #include "xb-builder-fixup-private.h"
 #include "xb-builder-source-ctx-private.h"
 #include "xb-builder-source-private.h"
+#include "xb-common-private.h"
 #ifdef HAVE_LZMA
 #include "xb-lzma-decompressor.h"
 #endif
@@ -175,8 +176,7 @@ xb_builder_source_set_prefix(XbBuilderSource *self, const gchar *prefix)
 {
 	XbBuilderSourcePrivate *priv = GET_PRIVATE(self);
 	g_return_if_fail(XB_IS_BUILDER_SOURCE(self));
-	g_free(priv->prefix);
-	priv->prefix = g_strdup(prefix);
+	g_set_str(&priv->prefix, prefix);
 }
 
 /**
