@@ -431,11 +431,31 @@ xb_builder_node_info_flag_func(void)
 	g_assert_false(xb_builder_node_has_flag(child2, XB_BUILDER_NODE_FLAG_IS_INFO));
 }
 
+static void
+xb_builder_node_set_self_func(void)
+{
+	g_autoptr(XbBuilderNode) n = xb_builder_node_new("component");
+
+	/* setting a value from its own getter must not read freed memory */
+	xb_builder_node_set_element(n, xb_builder_node_get_element(n));
+	g_assert_cmpstr(xb_builder_node_get_element(n), ==, "component");
+	xb_builder_node_set_text(n, "text", -1);
+	xb_builder_node_set_text(n, xb_builder_node_get_text(n), -1);
+	g_assert_cmpstr(xb_builder_node_get_text(n), ==, "text");
+	xb_builder_node_set_tail(n, "tail", -1);
+	xb_builder_node_set_tail(n, xb_builder_node_get_tail(n), -1);
+	g_assert_cmpstr(xb_builder_node_get_tail(n), ==, "tail");
+	xb_builder_node_set_attr(n, "type", "desktop");
+	xb_builder_node_set_attr(n, "type", xb_builder_node_get_attr(n, "type"));
+	g_assert_cmpstr(xb_builder_node_get_attr(n, "type"), ==, "desktop");
+}
+
 void
 xb_builder_node_test_add_funcs(void)
 {
 	g_test_add_func("/libxmlb/builder-node", xb_builder_node_func);
 	g_test_add_func("/libxmlb/builder-node/as-uint", xb_builder_node_as_uint_func);
+	g_test_add_func("/libxmlb/builder-node/set-self", xb_builder_node_set_self_func);
 	g_test_add_func("/libxmlb/builder-node/export-collapse",
 			xb_builder_node_export_collapse_func);
 	g_test_add_func("/libxmlb/builder-node/nul", xb_builder_node_nul_func);
