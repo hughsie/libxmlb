@@ -187,8 +187,7 @@ xb_builder_source_ctx_set_filename(XbBuilderSourceCtx *self, const gchar *basena
 	XbBuilderSourceCtxPrivate *priv = GET_PRIVATE(self);
 	g_return_if_fail(XB_IS_BUILDER_SOURCE_CTX(self));
 	g_return_if_fail(basename != NULL);
-	g_free(priv->basename);
-	priv->basename = g_strdup(basename);
+	g_set_str(&priv->basename, basename);
 }
 
 static void
