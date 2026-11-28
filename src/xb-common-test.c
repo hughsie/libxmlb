@@ -245,6 +245,20 @@ xb_value_bindings_copy_func(void)
 }
 
 static void
+xb_value_bindings_rebind_func(void)
+{
+	g_auto(XbValueBindings) bindings = XB_VALUE_BINDINGS_INIT();
+	g_auto(XbOpcode) op = XB_OPCODE_INIT();
+	gchar *str = g_strdup("same");
+
+	/* rebinding the same string must not free it */
+	xb_value_bindings_bind_str(&bindings, 0, str, g_free);
+	xb_value_bindings_bind_str(&bindings, 0, str, g_free);
+	g_assert_true(xb_value_bindings_lookup_opcode(&bindings, 0, &op));
+	g_assert_cmpstr(xb_opcode_get_str(&op), ==, "same");
+}
+
+static void
 xb_query_context_copy_func(void)
 {
 	g_auto(XbQueryContext) context = XB_QUERY_CONTEXT_INIT();
@@ -278,6 +292,7 @@ xb_common_test_add_funcs(void)
 	g_test_add_func("/libxmlb/common/searchv", xb_common_searchv_func);
 	g_test_add_func("/libxmlb/common/union", xb_common_union_func);
 	g_test_add_func("/libxmlb/value-bindings/copy", xb_value_bindings_copy_func);
+	g_test_add_func("/libxmlb/value-bindings/rebind", xb_value_bindings_rebind_func);
 	g_test_add_func("/libxmlb/query-context/copy", xb_query_context_copy_func);
 	g_test_add_func("/libxmlb/stack", xb_stack_func);
 	g_test_add_func("/libxmlb/stack/peek", xb_stack_peek_func);

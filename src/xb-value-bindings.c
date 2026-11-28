@@ -217,7 +217,9 @@ xb_value_bindings_bind_str(XbValueBindings *self,
 	 * could be lifted in future. */
 	g_return_if_fail(idx < G_N_ELEMENTS(_self->values));
 
-	xb_value_bindings_clear_index(self, idx);
+	/* rebinding the same string must not free it */
+	if (_self->values[idx].ptr != str)
+		xb_value_bindings_clear_index(self, idx);
 
 	_self->values[idx].kind = XB_BOUND_VALUE_KIND_TEXT;
 	_self->values[idx].ptr = (gpointer)str;
