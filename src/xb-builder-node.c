@@ -771,6 +771,10 @@ xb_builder_node_traverse_cb(XbBuilderNodeTraverseHelper *helper, XbBuilderNode *
 	XbBuilderNodePrivate *priv = GET_PRIVATE(bn);
 	GPtrArray *children = priv->children;
 
+	/* the callback may unlink @bn from its parent, which would otherwise drop
+	 * the last reference while we still need it and its children array */
+	g_autoptr(XbBuilderNode) bn_ref = g_object_ref(bn);
+
 	/* only leaves */
 	if (helper->flags == G_TRAVERSE_LEAVES && children != NULL && children->len > 0)
 		return;

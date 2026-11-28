@@ -450,12 +450,42 @@ xb_builder_node_set_self_func(void)
 	g_assert_cmpstr(xb_builder_node_get_attr(n, "type"), ==, "desktop");
 }
 
+static gboolean
+xb_builder_node_traverse_unlink_cb(XbBuilderNode *bn, gpointer user_data)
+{
+	if (g_strcmp0(xb_builder_node_get_element(bn), "unlink") == 0)
+		xb_builder_node_unlink(bn);
+	return FALSE;
+}
+
+static void
+xb_builder_node_traverse_unlink_func(void)
+{
+	g_autoptr(XbBuilderNode) root = xb_builder_node_new("root");
+	XbBuilderNode *bn = xb_builder_node_insert(root, "unlink", NULL);
+
+	/* the only reference to @bn is held by @root */
+	xb_builder_node_insert_text(bn, "child", "text", NULL);
+	g_object_unref(bn);
+
+	/* unlinking the visited node must not free it mid-traversal */
+	xb_builder_node_traverse(root,
+				 G_PRE_ORDER,
+				 G_TRAVERSE_ALL,
+				 -1,
+				 xb_builder_node_traverse_unlink_cb,
+				 NULL);
+	g_assert_null(xb_builder_node_get_first_child(root));
+}
+
 void
 xb_builder_node_test_add_funcs(void)
 {
 	g_test_add_func("/libxmlb/builder-node", xb_builder_node_func);
 	g_test_add_func("/libxmlb/builder-node/as-uint", xb_builder_node_as_uint_func);
 	g_test_add_func("/libxmlb/builder-node/set-self", xb_builder_node_set_self_func);
+	g_test_add_func("/libxmlb/builder-node/traverse-unlink",
+			xb_builder_node_traverse_unlink_func);
 	g_test_add_func("/libxmlb/builder-node/export-collapse",
 			xb_builder_node_export_collapse_func);
 	g_test_add_func("/libxmlb/builder-node/nul", xb_builder_node_nul_func);
