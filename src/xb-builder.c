@@ -261,6 +261,7 @@ xb_builder_compile_source(XbBuilderCompileHelper *helper,
 	g_autofree gchar *guid = xb_builder_source_get_guid(source);
 	g_autoptr(GPtrArray) children_copy = NULL;
 	g_autoptr(GInputStream) istream = NULL;
+	g_autoptr(GError) error_local = NULL;
 	g_autoptr(GMarkupParseContext) ctx = NULL;
 	g_autoptr(GTimer) timer = xb_silo_start_profile(helper->silo);
 	g_autoptr(XbBuilderNode) root_tmp = xb_builder_node_new(NULL);
@@ -294,6 +295,13 @@ xb_builder_compile_source(XbBuilderCompileHelper *helper,
 	}
 	if (len < 0)
 		return FALSE;
+	if (!g_markup_parse_context_end_parse(ctx, &error_local)) {
+		/* an empty source is allowed and compiles to an empty silo */
+		if (!g_error_matches(error_local, G_MARKUP_ERROR, G_MARKUP_ERROR_EMPTY)) {
+			g_propagate_error(error, g_steal_pointer(&error_local));
+			return FALSE;
+		}
+	}
 
 	/* more opening than closing */
 	if (root_tmp != helper->current) {

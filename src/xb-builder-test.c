@@ -810,6 +810,53 @@ xb_builder_comments_func(void)
 }
 
 static void
+xb_builder_unterminated_func(void)
+{
+	const gchar *xmls[] = {
+	    /* comment that is never closed */
+	    "<!-- <components><component/></components>",
+	    /* processing instruction that is never closed */
+	    "<?xml version=\"1.0\"<components><component/></components>",
+	    /* the '>' in the entity value ends the DOCTYPE early for GMarkup,
+	     * and the <!NOTATION> after it is never closed */
+	    "<!DOCTYPE components [<!ENTITY x \"1>2\"><!NOTATION n SYSTEM \"n\">]>"
+	    "<components><component/></components>",
+	    NULL,
+	};
+
+	for (guint i = 0; xmls[i] != NULL; i++) {
+		gboolean ret;
+		g_autoptr(GError) error = NULL;
+		g_autoptr(XbBuilder) builder = xb_builder_new();
+		g_autoptr(XbSilo) silo = NULL;
+
+		ret = xb_test_import_xml(builder, xmls[i], &error);
+		g_assert_no_error(error);
+		g_assert_true(ret);
+		silo = xb_builder_compile(builder, XB_BUILDER_COMPILE_FLAG_NONE, NULL, &error);
+		g_assert_error(error, G_MARKUP_ERROR, G_MARKUP_ERROR_PARSE);
+		g_assert_null(silo);
+	}
+}
+
+static void
+xb_builder_whitespace_func(void)
+{
+	gboolean ret;
+	g_autoptr(GError) error = NULL;
+	g_autoptr(XbBuilder) builder = xb_builder_new();
+	g_autoptr(XbSilo) silo = NULL;
+
+	/* a source with no content still compiles to an empty silo */
+	ret = xb_test_import_xml(builder, " \n", &error);
+	g_assert_no_error(error);
+	g_assert_true(ret);
+	silo = xb_builder_compile(builder, XB_BUILDER_COMPILE_FLAG_NONE, NULL, &error);
+	g_assert_no_error(error);
+	g_assert_nonnull(silo);
+}
+
+static void
 xb_builder_cdata_func(void)
 {
 	gboolean ret;
@@ -1101,6 +1148,8 @@ xb_builder_test_add_funcs(void)
 	g_test_add_func("/libxmlb/builder/multiroot-info", xb_builder_multiroot_info_func);
 	g_test_add_func("/libxmlb/builder", xb_builder_func);
 	g_test_add_func("/libxmlb/builder/comments", xb_builder_comments_func);
+	g_test_add_func("/libxmlb/builder/unterminated", xb_builder_unterminated_func);
+	g_test_add_func("/libxmlb/builder/whitespace", xb_builder_whitespace_func);
 	g_test_add_func("/libxmlb/builder/cdata", xb_builder_cdata_func);
 	g_test_add_func("/libxmlb/builder/native-lang", xb_builder_native_lang_func);
 	g_test_add_func("/libxmlb/builder/native-lang-bcp47", xb_builder_native_lang_bcp47_func);
