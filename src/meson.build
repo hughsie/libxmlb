@@ -66,6 +66,7 @@ libxmlb = library(
   'xmlb',
   sources : [
     'xb-builder.c',
+    'xb-ostree.c',
     'xb-builder-fixup.c',
     'xb-builder-node.c',
     'xb-builder-source.c',
@@ -252,6 +253,7 @@ if get_option('tests')
     'xb-self-test',
     sources : [
       'xb-builder.c',
+      'xb-ostree.c',
       'xb-builder-fixup.c',
       'xb-builder-node.c',
       'xb-builder-source.c',
@@ -299,4 +301,16 @@ if get_option('tests')
     install_dir : installed_test_bindir
   )
   test('xb-self-test', e, env : testdatadirs)
+
+  # Test OSTree identity using mocked filesystem operations.
+  if host_machine.system() == 'linux'
+    ostree_test = executable(
+      'xb-ostree-test',
+      sources : ['xb-ostree-test.c'],
+      include_directories : [configinc],
+      dependencies : [gio],
+      install : false
+    )
+    test('xb-ostree-test', ostree_test)
+  endif
 endif
