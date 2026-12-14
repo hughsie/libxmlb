@@ -17,6 +17,7 @@
 #include "xb-builder.h"
 #include "xb-common-private.h"
 #include "xb-opcode-private.h"
+#include "xb-ostree-private.h"
 #include "xb-silo-private.h"
 #include "xb-string-private.h"
 #include "xb-version.h"
@@ -1281,11 +1282,17 @@ static void
 xb_builder_init(XbBuilder *self)
 {
 	XbBuilderPrivate *priv = GET_PRIVATE(self);
+	g_autofree gchar *deployment_guid = NULL;
 	priv->sources = g_ptr_array_new_with_free_func((GDestroyNotify)g_object_unref);
 	priv->nodes = g_ptr_array_new_with_free_func((GDestroyNotify)g_object_unref);
 	priv->fixups = g_ptr_array_new_with_free_func((GDestroyNotify)g_object_unref);
 	priv->locales = g_ptr_array_new_with_free_func(g_free);
 	priv->guid = g_string_new(xb_version_string());
+
+	/* include the booted OSTree deployment in the correctness hash */
+	deployment_guid = xb_ostree_get_deployment_guid();
+	if (deployment_guid != NULL)
+		xb_builder_append_guid(self, deployment_guid);
 }
 
 /**
