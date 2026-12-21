@@ -82,7 +82,8 @@ xb_builder_compile_add_to_strtab(XbBuilderCompileHelper *helper, const gchar *st
 	/* new */
 	idx = helper->strtab->len;
 	g_byte_array_append(helper->strtab, (const guint8 *)str, str_len);
-	g_hash_table_insert(helper->strtab_hash, g_strdup(str), GUINT_TO_POINTER(idx));
+	/* not copied: the nodes own str, and must not change it while strtab_hash exists */
+	g_hash_table_insert(helper->strtab_hash, (gpointer)str, GUINT_TO_POINTER(idx));
 	return idx;
 }
 
@@ -724,7 +725,7 @@ xb_builder_nodetab_fix_cb(XbBuilderNode *bn, gpointer user_data)
 static void
 xb_builder_compile_helper_free(XbBuilderCompileHelper *helper)
 {
-	g_hash_table_unref(helper->strtab_hash);
+	g_clear_pointer(&helper->strtab_hash, g_hash_table_unref);
 	g_byte_array_unref(helper->strtab);
 	g_clear_error(&helper->error);
 	g_clear_object(&helper->silo);
@@ -902,7 +903,7 @@ xb_builder_compile(XbBuilder *self,
 	helper->silo = xb_silo_new();
 	helper->locales = priv->locales;
 	helper->strtab = g_byte_array_new();
-	helper->strtab_hash = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+	helper->strtab_hash = g_hash_table_new(g_str_hash, g_str_equal);
 	helper->elem_closed = FALSE;
 
 	/* for profiling */
@@ -1050,6 +1051,8 @@ xb_builder_compile(XbBuilder *self,
 		return NULL;
 	}
 	xb_silo_add_profile(helper->silo, timer, "adding strtab tokens");
+
+	g_clear_pointer(&helper->strtab_hash, g_hash_table_unref);
 
 	/* add the initial header */
 	hdr.strtab = nodetabsz;
