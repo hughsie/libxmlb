@@ -984,7 +984,6 @@ xb_builder_compile(XbBuilder *self,
 				 -1,
 				 xb_builder_nodetab_size_cb,
 				 &nodetabsz);
-	buf = g_byte_array_sized_new(nodetabsz);
 	xb_silo_add_profile(helper->silo, timer, "get size nodetab");
 
 	/* add everything to the strtab */
@@ -1053,6 +1052,8 @@ xb_builder_compile(XbBuilder *self,
 	xb_silo_add_profile(helper->silo, timer, "adding strtab tokens");
 
 	g_clear_pointer(&helper->strtab_hash, g_hash_table_unref);
+
+	buf = xb_byte_array_sized_new(nodetabsz + helper->strtab->len);
 
 	/* add the initial header */
 	hdr.strtab = nodetabsz;
