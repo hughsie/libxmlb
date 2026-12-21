@@ -50,7 +50,7 @@ jobs:
         with:
           name: libxmlb-doc
           path: libxmlb-doc
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: libxmlb-doc
       - id: deployment
