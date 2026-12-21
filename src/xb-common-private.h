@@ -34,3 +34,5 @@ gchar **
 xb_strsplit(const gchar *str, gsize sz, const gchar *delimiter, gint max_tokens) G_GNUC_NON_NULL(1);
 gchar *
 xb_locale_ensure_posix(const gchar *locale);
+GByteArray *
+xb_byte_array_sized_new(gsize sz);

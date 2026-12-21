@@ -257,3 +257,21 @@ xb_locale_ensure_posix(const gchar *locale)
 	}
 	return g_steal_pointer(&str);
 }
+
+/**
+ * xb_byte_array_sized_new:
+ * @sz: the number of bytes to allocate
+ *
+ * Creates an empty #GByteArray with exactly @sz bytes allocated. Unlike
+ * g_byte_array_sized_new() this does not round the allocation up to the next
+ * power of two, so appending exactly @sz bytes never reallocates.
+ *
+ * Returns: (transfer full): a #GByteArray
+ **/
+GByteArray *
+xb_byte_array_sized_new(gsize sz)
+{
+	GByteArray *buf = g_byte_array_new_take(g_malloc(sz), sz);
+	g_byte_array_set_size(buf, 0);
+	return buf;
+}
