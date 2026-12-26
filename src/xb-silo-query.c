@@ -112,6 +112,10 @@ xb_silo_query_node_matches(XbSilo *self,
 								  error))
 					return FALSE;
 			}
+
+			/* all the predicates have to match */
+			if (!*result)
+				return TRUE;
 		}
 	}
 
