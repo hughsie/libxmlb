@@ -349,7 +349,8 @@ silo_query_with_root(XbSilo *self,
 	    .position = 0,
 	};
 	g_auto(XbSiloQueryHelper) helper = {
-	    .flags = flags | XB_SILO_QUERY_HELPER_USE_HASH,
+	    /* a single result cannot be a duplicate */
+	    .flags = flags | (limit != 1 ? XB_SILO_QUERY_HELPER_USE_HASH : 0),
 	    .query_data = &query_data,
 	};
 
