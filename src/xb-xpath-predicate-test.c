@@ -367,6 +367,53 @@ xb_xpath_bound_in_func(void)
 }
 
 static void
+xb_xpath_chained_func(void)
+{
+	g_autoptr(GError) error = NULL;
+	g_autoptr(XbSilo) silo = xb_silo_new_from_xml("<r>"
+						      "<b type=\"x\">one</b>"
+						      "<b type=\"y\">two</b>"
+						      "<b type=\"y\">one</b>"
+						      "</r>",
+						      &error);
+	struct {
+		const gchar *xpath;
+		const gchar *type; /* bound */
+		guint cnt;
+	} data[] = {{"r/b[@type='y'][text()='one']", "", 1},
+		    {"r/b[text()='one'][@type='y']", "", 1},
+		    {"r/b[@type='nope'][text()='one']", "", 0},
+		    {"r/b[@type='nope'][@type='y'][text()='one']", "", 0},
+		    {"r/b[@type=?][text()=?]", "y", 1},
+		    {"r/b[@type=?][text()=?]", "nope", 0}};
+
+	g_assert_no_error(error);
+	g_assert_nonnull(silo);
+
+	/* every predicate has to match, not just the last one */
+	for (guint i = 0; i < G_N_ELEMENTS(data); i++) {
+		g_autoptr(GPtrArray) results = NULL;
+		g_autoptr(XbQuery) query = xb_query_new(silo, data[i].xpath, &error);
+		g_auto(XbQueryContext) context = XB_QUERY_CONTEXT_INIT();
+		XbValueBindings *bindings = xb_query_context_get_bindings(&context);
+
+		g_assert_no_error(error);
+		xb_value_bindings_bind_str(bindings, 0, data[i].type, NULL);
+		xb_value_bindings_bind_str(bindings, 1, "one", NULL);
+		results = xb_silo_query_with_context(silo, query, &context, &error);
+		if (data[i].cnt == 0) {
+			g_assert_error(error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND);
+			g_assert_null(results);
+			g_clear_error(&error);
+			continue;
+		}
+		g_assert_no_error(error);
+		g_assert_nonnull(results);
+		g_assert_cmpuint(results->len, ==, data[i].cnt);
+	}
+}
+
+static void
 xb_xpath_escape_func(void)
 {
 	gboolean ret;
@@ -430,5 +477,6 @@ xb_xpath_predicate_test_add_funcs(void)
 	g_test_add_func("/libxmlb/xpath/unfinished", xb_xpath_unfinished_func);
 	g_test_add_func("/libxmlb/xpath/unbound", xb_xpath_unbound_func);
 	g_test_add_func("/libxmlb/xpath/bound-in", xb_xpath_bound_in_func);
+	g_test_add_func("/libxmlb/xpath/chained", xb_xpath_chained_func);
 	g_test_add_func("/libxmlb/xpath/escape", xb_xpath_escape_func);
 }
